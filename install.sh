@@ -25,3 +25,6 @@ ln -sf $SCRIPT_DIR/starship.toml $CONFIG_DIR/starship.toml
 ln -sf $SCRIPT_DIR/tmux/.tmux.conf $HOME/.tmux.conf
 
 ln -sf $SCRIPT_DIR/wezterm/.wezterm.lua $HOME/.wezterm.lua	
+
+# rex
+ln -sf $SCRIPT_DIR/rex $CONFIG_DIR/rex
