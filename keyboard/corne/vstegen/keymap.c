@@ -109,6 +109,19 @@ uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
 }
 
 
+// Cmd on Z and / becomes Cmd as soon as another key is pressed while it is held,
+// so quick shortcuts like Cmd+T still work when Z is released before T.
+// Flow Tap still keeps Z and / as plain letters while typing fast.
+bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
+    switch (keycode) {
+        case LGUI_T(KC_Z):
+        case RGUI_T(KC_SLSH):
+            return true;
+        default:
+            return false;
+    }
+}
+
 // Outer columns and thumbs are exempt so HYPR_T/MEH_T and thumb keys can form same-hand chords.
 const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM =
     LAYOUT_split_3x6_3_ex2(
