@@ -75,8 +75,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     // NUM + FN
     [7] = LAYOUT_split_3x6_3_ex2(
       XXXXXXX,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,  XXXXXXX,                                 KC_BSPC,      KC_SLASH,    KC_7,    KC_8,    KC_9,   KC_MINUS,  KC_PERC,
-      XXXXXXX,    XXXXXXX,    XXXXXXX,    LGUI_T(KC_UNDS), XXXXXXX,   XXXXXXX, XXXXXXX,       KC_UNDS,      KC_ASTR,    KC_4,    KC_5,    KC_6, KC_PLUS, KC_COLN,
-      XXXXXXX,    XXXXXXX,    XXXXXXX,    XXXXXXX,    XXXXXXX,    XXXXXXX,                                       KC_0,    KC_1, KC_2,  KC_3, KC_EQUAL,  XXXXXXX,
+      KC_LEFT_CTRL,    KC_LEFT_GUI,    KC_LEFT_ALT,    LGUI_T(KC_UNDS), XXXXXXX,   XXXXXXX, XXXXXXX,       KC_UNDS,      KC_ASTR,    KC_4,    KC_5,    KC_6, KC_PLUS, KC_COLN,
+      KC_LEFT_SHIFT,    XXXXXXX,    XXXXXXX,    XXXXXXX,    XXXXXXX,    XXXXXXX,                                       KC_0,    KC_1, KC_2,  KC_3, KC_EQUAL,  XXXXXXX,
                                      XXXXXXX,   KC_COMMA, KC_DOT,                                              KC_ENT,   KC_SPC, XXXXXXX
   ),
 };
@@ -108,3 +108,29 @@ uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
     }
 }
 
+
+// Outer columns and thumbs are exempt so HYPR_T/MEH_T and thumb keys can form same-hand chords.
+const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM =
+    LAYOUT_split_3x6_3_ex2(
+        '*', 'L', 'L', 'L', 'L', 'L', 'L',    'R', 'R', 'R', 'R', 'R', 'R', '*',
+        '*', 'L', 'L', 'L', 'L', 'L', 'L',    'R', 'R', 'R', 'R', 'R', 'R', '*',
+        '*', 'L', 'L', 'L', 'L', 'L',              'R', 'R', 'R', 'R', 'R', '*',
+                            '*', '*', '*',    '*', '*', '*'
+    );
+
+bool get_chordal_hold(uint16_t tap_hold_keycode, keyrecord_t *tap_hold_record,
+                      uint16_t other_keycode, keyrecord_t *other_record) {
+    // Layers are often used with the same hand as their layer-tap key
+    // (e.g. left thumb + W for @), so only mod-taps follow the opposite-hands rule.
+    if (IS_QK_LAYER_TAP(tap_hold_keycode)) {
+        return true;
+    }
+    // Cmd shortcuts are mostly one-handed (Cmd+T/W/Q/R on the left, Cmd+L/P on the right),
+    // and Z and / rarely roll into same-hand letters, so the misfire risk is low.
+    switch (tap_hold_keycode) {
+        case LGUI_T(KC_Z):
+        case RGUI_T(KC_SLSH):
+            return true;
+    }
+    return get_chordal_hold_default(tap_hold_record, other_record);
+}
