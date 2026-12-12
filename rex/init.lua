@@ -1,38 +1,69 @@
 -- Rex (Superlogical) config: ~/.config/rex/init.lua
+-- Docs: https://www.superlogical.com/rex/docs/customize/config
 --
--- Apply changes:  rex config check && rex config reload
--- (Rex does not watch this file; the fish abbr `rexr` runs both.)
+-- Apply changes:   rexr   (fish abbr for `rex config check && rex config reload`)
+-- Rex does not watch this file. A misspelled action name is not caught by
+-- `rex config check`; run `rex keymap` and look for client warnings.
 --
--- Design notes
--- * Bindings mirror ghostty/config so muscle memory carries over:
---   alt+h/l = pane left/right, alt+n/p = next/previous pane.
--- * alt+j/k are deliberately left free: nvim uses them to move lines.
--- * ctrl+h/j/k/l are left free: nvim uses them for window navigation.
--- * On the Corne, alt is the X / . home-row mod, so alt+h/l/n/p is
---   always a cross-hand chord (left-hand alt on X, right-hand letter).
--- * Rex sessions persist on disconnect, which covers what tmux was used
---   for (long-running agents like pi/codex/claude); no tmux layer needed.
+-- Rex's defaults already match Ghostty for splits, tabs and zoom, so they are
+-- kept rather than rebound:
+--   cmd+d / shift+cmd+d   split right / down
+--   cmd+t, cmd+1..9       new tab, go to tab
+--   shift+cmd+[ / ]       previous / next tab
+--   shift+cmd+enter       zoom pane
+--   cmd+k                 switch session
+--   shift+cmd+c           vi copy mode (v, y, /, n, ...)
+--   shift+cmd+p           command palette
 --
--- VERIFY: only `rex.bind(key, action, args)`, `rex.unbind(key)` and the
--- `pane.split` action are confirmed from Rex's docs. Every other action
--- name below is a best guess. Run `rex config check`, and fix any
--- name it rejects using https://www.superlogical.com/rex/docs.
+-- Free on purpose, because Neovim uses them:
+--   alt+j / alt+k         move lines (nvim keymaps.lua)
+--   ctrl+h/j/k/l          window navigation (nvim keymaps.lua)
 
--- Splits (Ghostty's defaults)
-rex.bind("cmd+d", "pane.split", { direction = "right" })
-rex.bind("cmd+shift+d", "pane.split", { direction = "down" })
+------------------------------------------------------------------------------
+-- Panes: same keys as ghostty/config.
+-- On the Corne, alt is the X / . home-row mod, so these are cross-hand chords.
+------------------------------------------------------------------------------
+rex.bind("alt+h", "pane.focus.left")
+rex.bind("alt+l", "pane.focus.right")
+rex.bind("alt+n", "pane.focus_next")
+rex.bind("alt+p", "pane.focus_previous")
 
--- Pane navigation (same as ghostty/config)
-rex.bind("alt+h", "pane.focus", { direction = "left" }) -- VERIFY
-rex.bind("alt+l", "pane.focus", { direction = "right" }) -- VERIFY
-rex.bind("alt+n", "pane.focus", { direction = "next" }) -- VERIFY
-rex.bind("alt+p", "pane.focus", { direction = "previous" }) -- VERIFY
+------------------------------------------------------------------------------
+-- Resize mode: shift+cmd+r, then h/j/k/l (shift for big steps), = to balance,
+-- enter or escape to leave. Exclusive, so stray keys don't reach the shell.
+------------------------------------------------------------------------------
+rex.mode("resize", { exclusive = true })
+rex.bind("shift+cmd+r", "client.mode.enter", { name = "resize" })
 
--- Tabs: alt+shift+h/l, same as M-H / M-L in tmux
-rex.bind("alt+shift+h", "tab.previous") -- VERIFY
-rex.bind("alt+shift+l", "tab.next") -- VERIFY
+local dirs = { h = "left", j = "down", k = "up", l = "right" }
+for key, direction in pairs(dirs) do
+    rex.bind("resize/" .. key, "pane.resize", { direction = direction })
+    rex.bind("resize/shift+" .. key, "pane.resize", { direction = direction, amount = 15 })
+end
+rex.bind("resize/=", "pane.balance")
+rex.bind("resize/enter", "client.mode.exit")
 
--- Theme and font: one source says these live in Rex's app settings,
--- not in init.lua. Match the rest of the dotfiles:
---   theme: Catppuccin Mocha
---   font:  Berkeley Mono, Medium, 18
+------------------------------------------------------------------------------
+-- Look: theme, font and keyboard settings live in the app, not in this file
+-- (rex.set only covers resume rules today). Run this once from the command
+-- palette ("Apply Dotfiles Look") to match ghostty/config.
+------------------------------------------------------------------------------
+rex.action {
+    name = "apply_look",
+    title = "Apply Dotfiles Look",
+    description = "Catppuccin Mocha, Berkeley Mono Medium 18, block cursor, left option as alt",
+    run = function()
+        rex.client.queue("client.theme.change", { name = "Catppuccin Mocha" })
+        rex.client.queue("client.setting.terminal.typography.font", { value = "Berkeley Mono" })
+        rex.client.queue("client.setting.terminal.typography.style", { value = "Medium" })
+        rex.client.queue("client.setting.terminal.typography.size", { value = 18 })
+        rex.client.queue("client.setting.terminal.cursor.style", { value = "block" })
+        -- Ghostty: macos-option-as-alt = left. Needed for nvim's alt+j/k.
+        rex.client.queue("client.setting.terminal.keyboard.option", { value = "left_sends_alt" })
+    end,
+}
+
+-- Session restore: the built-in rules already resume pi (pi --session) and
+-- Claude Code, so nothing is set here. Codex (`sudo -u llm codex`, fish abbr
+-- `c`) won't resume: Rex skips programs started under something other than a
+-- shell.
