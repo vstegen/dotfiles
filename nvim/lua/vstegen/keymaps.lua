@@ -9,9 +9,66 @@ map("i", "jk", "<ESC>")
 
 map("n", "<leader>qq", "<cmd>q!<cr>", { desc = "Quit without saving" })
 map("n", "<leader>qQ", "<cmd>qa!<cr>", { desc = "Quit all without saving" })
+map("n", "<leader>qs", function()
+    -- One session per working directory, in the folder rex/init.lua trusts.
+    local dir = vim.fn.stdpath "state" .. "/sessions"
+    vim.fn.mkdir(dir, "p")
+    local file = dir .. "/" .. vim.fn.getcwd():gsub("/", "%%") .. ".vim"
+    vim.cmd("mksession! " .. vim.fn.fnameescape(file))
+    vim.notify("Session saved: " .. vim.fn.fnamemodify(file, ":~"))
+end, { desc = "Save session" })
 
--- Highligths
+-- Highlights
 map("n", "<esc>", "<cmd>noh<cr><esc>", { desc = "Clear hlsearch" })
+
+local function inspect_highlight_colors()
+    local inspected = vim.inspect_pos()
+    local groups = {}
+
+    local function add(group)
+        if type(group) == "table" then
+            for _, name in ipairs(group) do
+                add(name)
+            end
+        elseif group then
+            groups[group] = true
+        end
+    end
+
+    for _, item in ipairs(inspected.treesitter) do
+        add(item.hl_group)
+    end
+    for _, item in ipairs(inspected.syntax) do
+        add(item.hl_group)
+    end
+    for _, item in ipairs(inspected.semantic_tokens) do
+        add(item.opts.hl_group)
+    end
+    for _, item in ipairs(inspected.extmarks) do
+        add(item.opts.hl_group)
+    end
+
+    local lines = {}
+    for group in pairs(groups) do
+        local hl = vim.api.nvim_get_hl(0, { name = group, link = false })
+        lines[#lines + 1] = string.format(
+            "%s: fg=%s bg=%s sp=%s",
+            group,
+            hl.fg and string.format("#%06X", hl.fg) or "NONE",
+            hl.bg and string.format("#%06X", hl.bg) or "NONE",
+            hl.sp and string.format("#%06X", hl.sp) or "NONE"
+        )
+    end
+
+    table.sort(lines)
+    vim.notify(#lines > 0 and table.concat(lines, "\n") or "No highlights under cursor", vim.log.levels.INFO, {
+        title = "Highlight colors",
+    })
+end
+
+map("n", "<leader>hi", inspect_highlight_colors, { desc = "Inspect highlight hex colors" })
+
+map("n", "<leader>hI", "<cmd>Inspect<CR>", { desc = "Inspect" })
 
 -- Move lines
 map("i", "<A-j>", "<Esc><cmd>m .+1<CR>==gi", { desc = "Move line down" })

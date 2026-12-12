@@ -20,6 +20,10 @@ jj util completion fish | source
 
 fclones complete fish | source
 
+if type -q rex
+    rex completion fish | source
+end
+
 fish_add_path $HOME/.emacs.d/bin /opt/homebrew/opt/openssl@1.1/bin /opt/homebrew/opt/bison/bin $HOME/.bun/bin $HOME/.local/bin $HOME/bin /opt/homebrew/opt/postgresql@15/bin /opt/homebrew/opt/llvm/bin
 
 # Added by OrbStack: command-line tools and integration
