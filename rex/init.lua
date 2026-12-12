@@ -67,3 +67,10 @@ rex.action {
 -- Claude Code, so nothing is set here. Codex (`sudo -u llm codex`, fish abbr
 -- `c`) won't resume: Rex skips programs started under something other than a
 -- shell.
+
+-- Neovim reports `nvim -S <file>` when a session is saved (<leader>qs, see
+-- nvim/lua/vstegen/autocmds.lua). -S runs the file as a script, so only trust
+-- session files in Neovim's session folder.
+rex.set("resume.trust.nvim", {
+    command = { "nvim", "-S", rex.match.under("~/.local/state/nvim/sessions") },
+})

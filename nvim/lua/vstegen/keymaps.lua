@@ -9,6 +9,14 @@ map("i", "jk", "<ESC>")
 
 map("n", "<leader>qq", "<cmd>q!<cr>", { desc = "Quit without saving" })
 map("n", "<leader>qQ", "<cmd>qa!<cr>", { desc = "Quit all without saving" })
+map("n", "<leader>qs", function()
+    -- One session per working directory, in the folder rex/init.lua trusts.
+    local dir = vim.fn.stdpath "state" .. "/sessions"
+    vim.fn.mkdir(dir, "p")
+    local file = dir .. "/" .. vim.fn.getcwd():gsub("/", "%%") .. ".vim"
+    vim.cmd("mksession! " .. vim.fn.fnameescape(file))
+    vim.notify("Session saved: " .. vim.fn.fnamemodify(file, ":~"))
+end, { desc = "Save session" })
 
 -- Highligths
 map("n", "<esc>", "<cmd>noh<cr><esc>", { desc = "Clear hlsearch" })
