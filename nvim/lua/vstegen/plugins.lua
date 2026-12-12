@@ -119,7 +119,7 @@ require("lazy").setup({
                     end
 
                     if not indent_disable[ft] and not indent_disable[lang] then
-                        vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+                        vim.bo[args.buf].indentexpr = require("nvim-treesitter").indentexpr
                     end
                 end,
             })
@@ -791,7 +791,12 @@ require("lazy").setup({
         lazy = false,
         name = "catppuccin",
         opts = {
-            transparent_background = true,
+            flavour = "auto",
+            background = {
+                light = "latte",
+                dark = "mocha",
+            },
+            transparent_background = false,
             styles = {
                 comments = { "italic" },
                 conditionals = {},
@@ -815,41 +820,53 @@ require("lazy").setup({
                 treesitter = true,
                 which_key = true,
             },
-            custom_highlights = function(colors)
-                return {
-                    -- Merge similar syntax categories to reduce color variety
-                    ["@type"] = { fg = colors.yellow },
-                    ["@type.builtin"] = { fg = colors.yellow },
-                    ["@type.definition"] = { fg = colors.yellow },
-                    ["@constructor"] = { fg = colors.yellow },
-                    ["@property"] = { fg = colors.text },
-                    ["@field"] = { fg = colors.text },
-                    ["@variable"] = { fg = colors.text },
-                    ["@variable.builtin"] = { fg = colors.text, bold = true },
-                    ["@parameter"] = { fg = colors.text },
-                    ["@constant"] = { fg = colors.peach },
-                    ["@constant.builtin"] = { fg = colors.peach },
-                    ["@number"] = { fg = colors.peach },
-                    ["@boolean"] = { fg = colors.peach },
-                    ["@string"] = { fg = colors.green },
-                    ["@function"] = { fg = colors.blue },
-                    ["@function.builtin"] = { fg = colors.blue },
-                    ["@method"] = { fg = colors.blue },
-                    ["@keyword"] = { fg = colors.mauve, bold = true },
-                    ["@keyword.function"] = { fg = colors.mauve, bold = true },
-                    ["@keyword.return"] = { fg = colors.mauve, bold = true },
-                    ["@operator"] = { fg = colors.subtext0 },
-                    ["@punctuation"] = { fg = colors.subtext0 },
-                    ["@punctuation.bracket"] = { fg = colors.subtext0 },
-                    ["@punctuation.delimiter"] = { fg = colors.subtext0 },
-                }
-            end,
         },
         config = function(_, opts)
             require("catppuccin").setup(opts)
-            vim.cmd.colorscheme "catppuccin"
         end,
     },
+    {
+        "rebelot/kanagawa.nvim",
+        opts = {
+            compile = false,
+            undercurl = true,
+            commentStyle = { italic = true },
+            functionStyle = {},
+            keywordStyle = { bold = true, italic = false },
+            statementStyle = { bold = true, italic = false },
+            typeStyle = {},
+            transparent = false,
+            dimInactive = false,
+            terminalColors = true,
+            colors = {
+                palette = {},
+                theme = { wave = {}, lotus = {}, dragon = {}, all = {} },
+            },
+            theme = "wave",
+            background = {
+                dark = "wave", -- try "dragon" !
+                light = "lotus",
+            },
+        },
+    },
+    {
+        "thesimonho/kanagawa-paper.nvim",
+        opts = {
+            styles = {
+                comment = { italic = true },
+                functions = { italic = false },
+                keyword = { italic = false, bold = true },
+                statement = { italic = false, bold = true },
+                type = { italic = false },
+            },
+        },
+    },
+    {
+        "rose-pine/neovim",
+        name = "rose-pine",
+    },
+    { "EdenEast/nightfox.nvim" },
+    { "folke/tokyonight.nvim" },
     -- misc
     {
         "stevearc/oil.nvim",
@@ -1216,7 +1233,8 @@ require("lazy").setup({
                 "tarPlugin",
                 "tohtml",
                 "tutor",
-                "zipPlugin",
+                "zip",
+                "dir",
             },
         },
     },

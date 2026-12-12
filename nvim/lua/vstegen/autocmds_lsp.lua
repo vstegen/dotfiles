@@ -46,7 +46,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
         if client:supports_method "textDocument/foldingRange" then
             local win = vim.api.nvim_get_current_win()
             vim.wo[win][0].foldmethod = "expr"
-            vim.wo[win][0].foldexpr = "v:lua.vim.lsp.foldexpr()"
+            vim.wo[win][0].foldexpr = vim.lsp.foldexpr
+            vim.wo[win][0].foldtext = vim.lsp.foldtext
         end
 
         -- Custom client capabilities
@@ -85,19 +86,10 @@ vim.api.nvim_create_autocmd("LspAttach", {
             },
             {
                 "<leader>cr",
-                function()
-                    local clients = vim.lsp.get_clients { bufnr = args.buf }
-                    for _, lsp_client in ipairs(clients) do
-                        lsp_client:stop()
-                    end
-                    vim.defer_fn(function()
-                        vim.cmd.edit()
-                    end, 500)
-                end,
+                "<cmd>lsp restart<cr>",
                 { desc = "Restart LSP" },
             },
             { "<leader>li", "<cmd>checkhealth vim.lsp<cr>", { desc = "LSP info" } },
-            { "<leader>ll", "<cmd>edit " .. vim.lsp.log.get_filename() .. "<cr>", { desc = "LSP log" } },
             {
                 "[e",
                 function()

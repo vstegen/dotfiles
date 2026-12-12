@@ -10,15 +10,10 @@ vim.api.nvim_create_autocmd({ "BufWritePost" }, {
     end,
 })
 
-vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave", "BufEnter", "CursorHold" }, {
-    group = augroup "reload_file",
-    command = "checktime",
-})
-
 vim.api.nvim_create_autocmd("TextYankPost", {
     group = augroup "highlight_on_yank",
     callback = function()
-        vim.hl.on_yank()
+        vim.hl.hl_op()
     end,
 })
 

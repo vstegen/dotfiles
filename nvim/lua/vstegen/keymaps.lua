@@ -96,11 +96,6 @@ map("i", "?", "?<C-G>u")
 map("i", '<C-r>"', '<C-r><C-o>"')
 
 -- Window management
-map("n", "<C-h>", "<C-w>h", { desc = "Go to left window" })
-map("n", "<C-j>", "<C-w>j", { desc = "Go to lower window" })
-map("n", "<C-k>", "<C-w>k", { desc = "Go to upper window" })
-map("n", "<C-l>", "<C-w>l", { desc = "Go to right window" })
-
 map("n", "<left>", "<C-w>h", { desc = "Go to left window" })
 map("n", "<down>", "<C-w>j", { desc = "Go to lower window" })
 map("n", "<up>", "<C-w>k", { desc = "Go to upper window" })
