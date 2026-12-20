@@ -1,3 +1,4 @@
 .DS_Store
 pi/agent/sessions/
 pi/agent/auth.json
+agents/skills/.system/
