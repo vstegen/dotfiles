@@ -26,7 +26,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
       HYPR_T(KC_GRAVE),    KC_Q,    KC_W,    KC_E,    KC_R,    KC_T, KC_UNDS,        KC_BSPC,      KC_Y,    KC_U,    KC_I,    KC_O,   KC_P,  MEH_T(KC_MINS),
       LT(4, KC_ESCAPE),    KC_A,    KC_S,    KC_D,    LT(7, KC_F),    KC_G, KC_RPRN,        KC_UNDS,      KC_H,    KC_J,    KC_K,    KC_L, KC_SCLN, KC_QUOT,
       KC_LEFT_SHIFT,    LGUI_T(KC_Z),    LALT_T(KC_X),    LCTL_T(KC_C),    KC_V,    LT(5, KC_B),                         KC_N,    KC_M, RCTL_T(KC_COMMA),  RALT_T(KC_DOT), RGUI_T(KC_SLSH),  KC_RIGHT_SHIFT,
-                                          XXXXXXX,   LT(3, KC_BSPC),  LT(1, KC_TAB),    LT(6, KC_ENT), KC_SPC, XXXXXXX
+                                          KC_LEFT_GUI,   LT(3, KC_BSPC),  LT(1, KC_TAB),    LT(6, KC_ENT), KC_SPC, XXXXXXX
   ),
     // SYMBOLS
     [1] = LAYOUT_split_3x6_3_ex2(
@@ -75,7 +75,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     // NUM + FN
     [7] = LAYOUT_split_3x6_3_ex2(
       XXXXXXX,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,  XXXXXXX,                                 KC_BSPC,      KC_SLASH,    KC_7,    KC_8,    KC_9,   KC_MINUS,  KC_PERC,
-      KC_LEFT_CTRL,    KC_LEFT_GUI,    KC_LEFT_ALT,    LGUI_T(KC_UNDS), XXXXXXX,   XXXXXXX, XXXXXXX,       KC_UNDS,      KC_ASTR,    KC_4,    KC_5,    KC_6, KC_PLUS, KC_COLN,
+      KC_LEFT_CTRL,    KC_LEFT_GUI,    KC_LEFT_ALT,    KC_UNDS, XXXXXXX,   XXXXXXX, XXXXXXX,       KC_UNDS,      KC_ASTR,    KC_4,    KC_5,    KC_6, KC_PLUS, KC_COLN,
       KC_LEFT_SHIFT,    XXXXXXX,    XXXXXXX,    XXXXXXX,    XXXXXXX,    XXXXXXX,                                       KC_0,    KC_1, KC_2,  KC_3, KC_EQUAL,  XXXXXXX,
                                      XXXXXXX,   KC_COMMA, KC_DOT,                                              KC_ENT,   KC_SPC, XXXXXXX
   ),
@@ -103,22 +103,44 @@ uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
             return TAPPING_TERM + 50; // 170
         case LT(7, KC_F):
             return TAPPING_TERM + 80; // 200
+        case LT(1, KC_TAB):
+            return TAPPING_TERM + 80; // 200
+        case LT(4, KC_ESC):
+            return TAPPING_TERM + 80; // 200
+        case HYPR_T(KC_GRAVE):
+            return TAPPING_TERM + 80; // 200
+        case MEH_T(KC_MINS):
+            return TAPPING_TERM + 80; // 200
         default:
             return TAPPING_TERM;
     }
 }
 
-// Cmd on Z and / becomes Cmd as soon as another key is pressed while it is held,
-// so quick shortcuts like Cmd+T still work when Z is released before T.
-// Flow Tap still keeps Z and / as plain letters while typing fast.
+// Symbol and number thumbs switch layer as soon as another key is pressed, so a quick
+// symbol or digit still works when the thumb is released first.
+// Z and / are left out on purpose: rolling "/q" or "zt" would send Cmd+Q or Cmd+T.
+// They still act as Cmd when held or when the other key is tapped inside the hold;
+// use the left outer thumb for quick Cmd shortcuts.
 bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
-        case LGUI_T(KC_Z):
-        case RGUI_T(KC_SLSH):
+        case LT(1, KC_TAB):
+        case LT(3, KC_BSPC):
             return true;
         default:
             return false;
     }
+}
+
+// Flow Tap would force F to a plain letter right after another key, which makes the
+// number layer unreachable while typing fast ("fj" instead of "4").
+uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t *record, uint16_t prev_keycode) {
+    if (keycode == LT(7, KC_F)) {
+        return 0;
+    }
+    if (is_flow_tap_key(keycode) && is_flow_tap_key(prev_keycode)) {
+        return FLOW_TAP_TERM;
+    }
+    return 0;
 }
 
 // Outer columns and thumbs are exempt so HYPR_T/MEH_T and thumb keys can form same-hand chords.
@@ -132,8 +154,14 @@ const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM =
 
 bool get_chordal_hold(uint16_t tap_hold_keycode, keyrecord_t *tap_hold_record,
                       uint16_t other_keycode, keyrecord_t *other_record) {
+    // F has no Flow Tap, so only right-hand keys may switch to the number layer early. This
+    // keeps fast typing like "fe" or "if " (space on the thumb) as text.
+    // Holding F past its tapping term still reaches the whole layer.
+    if (tap_hold_keycode == LT(7, KC_F)) {
+        return chordal_hold_handedness(other_record->event.key) == 'R';
+    }
     // Layers are often used with the same hand as their layer-tap key
-    // (e.g. left thumb + W for @), so only mod-taps follow the opposite-hands rule.
+    // (e.g. left thumb + W for @), so the other layer-taps skip the opposite-hands rule.
     if (IS_QK_LAYER_TAP(tap_hold_keycode)) {
         return true;
     }
