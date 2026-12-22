@@ -103,26 +103,20 @@ uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
             return TAPPING_TERM + 50; // 170
         case LT(7, KC_F):
             return TAPPING_TERM + 80; // 200
-        case LT(1, KC_TAB):
-            return TAPPING_TERM + 80; // 200
-        case LT(4, KC_ESC):
-            return TAPPING_TERM + 80; // 200
-        case HYPR_T(KC_GRAVE):
-            return TAPPING_TERM + 80; // 200
-        case MEH_T(KC_MINS):
-            return TAPPING_TERM + 80; // 200
         default:
             return TAPPING_TERM;
     }
 }
 
-// Symbol and number thumbs switch layer as soon as another key is pressed, so a quick
-// symbol or digit still works when the thumb is released first.
-// Z and / are left out on purpose: rolling "/q" or "zt" would send Cmd+Q or Cmd+T.
-// They still act as Cmd when held or when the other key is tapped inside the hold;
-// use the left outer thumb for quick Cmd shortcuts.
+// Cmd on Z and / becomes Cmd as soon as another key is pressed while it is held,
+// so quick shortcuts like Cmd+T still work when Z is released before T.
+// Flow Tap still keeps Z and / as plain letters while typing fast.
+// The symbol and number thumbs switch layer the same way, so a quick symbol or digit
+// still works when the thumb is released first.
 bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
+        case LGUI_T(KC_Z):
+        case RGUI_T(KC_SLSH):
         case LT(1, KC_TAB):
         case LT(3, KC_BSPC):
             return true;
