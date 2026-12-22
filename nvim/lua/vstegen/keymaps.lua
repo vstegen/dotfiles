@@ -136,7 +136,7 @@ map("v", ">", ">gv")
 -- Utils
 
 ---- save file
-map({ "n", "v" }, "<leader>w", "<cmd>w!<cr><esc>", { desc = "Save file" })
+map({ "n", "v" }, "<leader>w", "<cmd>w<cr><esc>", { desc = "Save file" })
 
 ---- improve n & N behavior
 ---- https://github.com/mhinz/vim-galore#saner-behavior-of-n-and-n
@@ -233,9 +233,3 @@ map("n", "<leader>uu", function()
     vim.cmd "packadd nvim.undotree"
     require("undotree").open()
 end, { desc = "Undotree" })
-
----- built-in difftool
-map("n", "<leader>gD", function()
-    vim.cmd "packadd nvim.difftool"
-    vim.cmd "DiffTool"
-end, { desc = "DiffTool" })

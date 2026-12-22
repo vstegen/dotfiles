@@ -73,7 +73,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
             { "gd", vim.lsp.buf.definition, { desc = "Goto definition" } },
             { "gD", vim.lsp.buf.declaration, { desc = "Goto declaration" } },
             { "gT", vim.lsp.buf.type_definition, { desc = "Goto type definition" } },
-            { "gr", vim.lsp.buf.references, { desc = "Goto references" } },
             { "gi", vim.lsp.buf.implementation, { desc = "Goto implementation" } },
             { "<leader>lr", vim.lsp.buf.rename, { desc = "Rename" } },
             { "gl", vim.diagnostic.open_float, { desc = "Show line diagnostics" } },

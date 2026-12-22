@@ -82,9 +82,9 @@ vim.api.nvim_create_autocmd({ "FileType" }, {
         if utils.is_inside_directory "~/vaults/" then
             vim.opt_local.conceallevel = 1
         else
-            vim.wo.conceallevel = 0
+            vim.opt_local.conceallevel = 0
         end
-        vim.wo.spell = false
+        vim.opt_local.spell = false
     end,
 })
 
@@ -139,15 +139,6 @@ vim.api.nvim_create_user_command("FormatEnable", function()
     vim.g.disable_autoformat = false
 end, {
     desc = "Re-enable autoformat-on-save",
-})
-
-vim.api.nvim_create_autocmd("User", {
-    pattern = "OilActionsPost",
-    callback = function(event)
-        if event.data.actions.type == "move" then
-            Snacks.rename.on_rename_file(event.data.actions.src_url, event.data.actions.dest_url)
-        end
-    end,
 })
 
 local rex_token = vim.env.OSC7577_TOKEN
