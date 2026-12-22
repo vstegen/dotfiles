@@ -109,7 +109,9 @@ require("lazy").setup({
                         return
                     end
 
-                    local has_parser = pcall(vim.treesitter.language.add, lang)
+                    -- language.add() returns nil (it does not error) when the parser is missing.
+                    local ok, added = pcall(vim.treesitter.language.add, lang)
+                    local has_parser = ok and added
                     if not has_parser and available[lang] then
                         treesitter.install(lang)
                     end
@@ -118,7 +120,10 @@ require("lazy").setup({
                         pcall(vim.treesitter.start, args.buf, lang)
                     end
 
-                    if not indent_disable[ft] and not indent_disable[lang] then
+                    -- Without an indents query, treesitter indents to column 0; keep the
+                    -- runtime indent file (e.g. make, vim, jsonc) in that case.
+                    local has_indents = has_parser and vim.treesitter.query.get(lang, "indents")
+                    if has_indents and not indent_disable[ft] and not indent_disable[lang] then
                         vim.bo[args.buf].indentexpr = require("nvim-treesitter").indentexpr
                     end
                 end,
@@ -152,6 +157,7 @@ require("lazy").setup({
                 "golangci-lint",
                 "luacheck",
                 "shellcheck",
+                "shfmt",
                 "biome",
             },
         },
@@ -196,7 +202,6 @@ require("lazy").setup({
                 "emmet_language_server",
                 "dockerls",
                 "pyright",
-                "vue_ls",
                 "ts_ls",
                 "tsgo",
             },
@@ -243,7 +248,7 @@ require("lazy").setup({
             vim.diagnostic.config {
                 virtual_text = {
                     current_line = true,
-                    severity = { min = vim.diagnostic.severity.INFO, max = vim.diagnostic.severity.WARN },
+                    severity = { min = vim.diagnostic.severity.INFO },
                 },
                 virtual_lines = false,
                 update_in_insert = false,
@@ -701,21 +706,12 @@ require("lazy").setup({
         config = function()
             local lint = require "lint"
 
-            local biome = lint.linters.biomejs
-            biome.cmd = "biome"
-
             lint.linters_by_ft = {
                 sh = { "shellcheck" },
                 go = { "golangcilint" },
                 lua = { "luacheck" },
                 dockerfile = { "hadolint" },
-                javascript = { "biomejs" },
-                javascriptreact = { "biomejs" },
-                typescript = { "biomejs" },
-                ["typescript.tsx"] = { "biomejs" },
-                typescriptreact = { "biomejs" },
-                vue = { "biomejs" },
-                svelte = { "biomejs" },
+                -- Biome runs as an LSP, only in projects with a biome config.
             }
         end,
     },
@@ -741,11 +737,12 @@ require("lazy").setup({
         },
         config = function()
             require("conform").setup {
+                default_format_opts = { lsp_format = "fallback" },
                 format_on_save = function(bufnr)
                     if vim.g.disable_autoformat or vim.b[bufnr].disable_autoformat then
                         return
                     end
-                    return { timeout_ms = 3000, lsp_format = "fallback" }
+                    return { timeout_ms = 3000 }
                 end,
                 formatters_by_ft = (function()
                     local prettier = { "prettierd", "prettier", stop_after_first = true }
@@ -850,18 +847,6 @@ require("lazy").setup({
         },
     },
     {
-        "thesimonho/kanagawa-paper.nvim",
-        opts = {
-            styles = {
-                comment = { italic = true },
-                functions = { italic = false },
-                keyword = { italic = false, bold = true },
-                statement = { italic = false, bold = true },
-                type = { italic = false },
-            },
-        },
-    },
-    {
         "rose-pine/neovim",
         name = "rose-pine",
     },
@@ -870,6 +855,7 @@ require("lazy").setup({
     -- misc
     {
         "stevearc/oil.nvim",
+        lazy = false, -- must be loaded to open directories (`nvim .`)
         dependencies = { "nvim-mini/mini.nvim" },
         keys = {
             {

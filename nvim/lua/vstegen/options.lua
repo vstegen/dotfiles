@@ -67,7 +67,6 @@ vim.opt.tabstop = 4
 vim.opt.termguicolors = true
 vim.opt.textwidth = 120
 vim.opt.timeoutlen = 250
-vim.opt.undodir = vim.fn.stdpath "cache" .. "/undo"
 vim.opt.undofile = true
 vim.opt.undolevels = 10000
 vim.opt.updatetime = 250

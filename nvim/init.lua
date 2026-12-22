@@ -26,7 +26,6 @@ require "vstegen.keymaps"
 -- vim.cmd.colorscheme "prk-rc"
 vim.cmd.colorscheme "catppuccin-mocha"
 -- vim.cmd.colorscheme "kanagawa"
--- vim.cmd.colorscheme "kanagawa-paper-ink"
 -- vim.cmd("colorscheme rose-pine")
 -- vim.cmd("colorscheme rose-pine-main")
 -- vim.cmd("colorscheme rose-pine-moon")
